@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 12345678
+      MYSQL_DATABASE: "order_delay"
+    volumes:
+      - db:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - order_delay_net
+
+  app:
+    depends_on:
+      - db
+    build:
+      context: .
+      dockerfile: dockerfiles/Dockerfile-windows
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - order_delay_net
+
+volumes:
+  db:
+    driver: local
+
+networks:
+  order_delay_net:
